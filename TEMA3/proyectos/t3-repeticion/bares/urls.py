@@ -9,5 +9,6 @@ urlpatterns = [
     path("inspector/", views.inspector, name="inspector"),
     # Lo de <int:pk> es para que sea un numero y que sea la variable pk
     path("bares/<int:pk>/", views.detalle, name="detalle"),
-    path("bares/<int:pk>/plato/", views.plato, name="plato")
+    path("bares/<int:pk>/plato/", views.plato, name="plato"),
+    path("bares/sugerir/", views.sugerir, name="sugerir")
 ]
