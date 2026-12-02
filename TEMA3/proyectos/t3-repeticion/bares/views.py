@@ -1,5 +1,5 @@
-from django.shortcuts import render
-from django.http import HttpResponse, HttpResponseNotFound
+from django.shortcuts import render, redirect
+from django.http import HttpResponse, HttpResponseNotFound, Http404
 from django.utils.html import escape
 from bares import datos
 # Create your views here.
@@ -44,9 +44,10 @@ BARES = [
 
 def detalle(request, pk):
     bar = datos.obtener_bar(pk)
+    if bar is None:
+        raise Http404("No hay ningun bar con ese identificador")
     if bar["id"] == pk:
         return render(request, "bares/detalle.html", {"bar": bar, "otrosBares": datos.bares_por_barrio(bar["barrio"])})
-    return HttpResponseNotFound("No hay ningun bar con ese identificador")
 
 def plato(request, pk):
     for bar in BARES:
@@ -92,21 +93,19 @@ def sugerir(request):
         valores["precio"] = request.POST.get("precio", "").strip()
         valores["comentario"] = request.POST.get("comentario", "").strip()
         errores = validar_sugerencia(valores)
-
         if not errores:
-            resumen = {
-                "nombre": valores["nombre"],
-                "barrio": valores["barrio"],
-                "precio": float(valores["precio"].replace(",", ".")),
-            }
-            contexto = {
-                "valores": valores,
-                "errores": errores,
-                "resumen": resumen,
-                "barrios": BARRIOS,
-            }
+            return redirect(sugerencia_enviada)
+        
     else:
         #Es la primera peticion a la url de sugerir (GET)
         pass
-    
+    contexto = {
+        "valores": valores,
+        "errores": errores,
+        "resumen": resumen,
+        "barrios": BARRIOS,
+    }
     return render(request, "bares/sugerir.html", contexto)
+
+def sugerencia_enviada(request):
+    return render(request, "bares/sugerencia_enviada.html")

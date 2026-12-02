@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block titulo %} Pagina no encontrada - De tapeo por Cádiz {% endblock titulo %}
+
+{% block contenido %}
+    <h1>Error 404</h1>
+    <p>Lo que buscas no esta en la guia. Quizá el enlace sea antiguo o el bar haya cerrado.</p>
+    <p><a href="{% url 'portada' %}">Volver a la portada</a></p>
+{% endblock contenido %}
+    
