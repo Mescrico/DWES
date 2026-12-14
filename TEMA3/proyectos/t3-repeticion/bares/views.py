@@ -117,6 +117,7 @@ def sugerir(request):
         valores["comentario"] = request.POST.get("comentario", "").strip()
         errores = validar_sugerencia(valores)
         if not errores:
+            request.session["ultima_sugerencia"] = valores["nombre"]
             return redirect(sugerencia_enviada)
         
     else:
@@ -131,7 +132,8 @@ def sugerir(request):
     return render(request, "bares/sugerir.html", contexto)
 
 def sugerencia_enviada(request):
-    return render(request, "bares/sugerencia_enviada.html")
+    contexto = {"nombre": request.session.get("ultima_sugerencia", "")}
+    return render(request, "bares/sugerencia_enviada.html", contexto)
 
 UN_MES = 60*60*24*30 #segundos
 
