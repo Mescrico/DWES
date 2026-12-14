@@ -11,6 +11,6 @@ urlpatterns = [
     path("bares/<int:pk>/", views.detalle, name="detalle"),
     path("bares/<int:pk>/plato/", views.plato, name="plato"),
     path("bares/sugerir/", views.sugerir, name="sugerir"),
-    path("bares/sugerir/gracias/", views.sugerencia_enviada, name="sugerir")
-    
+    path("bares/sugerir/gracias/", views.sugerencia_enviada, name="sugerir"),
+    path("bares/barrio/", views.elegir_barrio, name="elegir_barrio"),
 ]

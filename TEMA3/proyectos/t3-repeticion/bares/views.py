@@ -1,13 +1,36 @@
 from django.shortcuts import render, redirect
-from django.http import HttpResponse, HttpResponseNotFound, Http404
+from django.http import HttpResponse, HttpResponseNotFound, Http404, HttpResponseNotAllowed
 from django.utils.html import escape
 from bares import datos
 # Create your views here.
 def portada(request):
-    return HttpResponse(
-        "<h1>Bares</h1>"
-        "<p>What sup my fellow costumers</p>"
-    )
+    barrio = request.COOKIES.get("barrio", "")
+    visitas = leer_visita(request)
+    if barrio not in BARRIOS:
+        # La cookie viene del cliente: puede faltar o traer cualquier cosa.   
+        barrio = ""
+    visitas += 1
+    
+    contexto = { 
+        "bares": datos.listar_bares(),
+        "barrios": BARRIOS,
+        "barrio": barrio,
+        "bares_barrio": datos.bares_por_barrio(barrio),
+        "visitas": visitas
+    }
+    response = render(request, "bares/portada.html", contexto)
+    response.set_cookie("visitas", str(visitas), max_age=UN_MES, httponly=True, samesite="Lax")
+    return response
+
+def leer_visita(request):
+    visitas = request.COOKIES.get("visitas", "0")
+    try:
+        visitas = int(visitas)
+    except ValueError:
+        visitas = 0
+    if visitas < 0:
+        visitas = 0
+    return visitas
 
 def listado(request):
     contexto = {"bares": datos.listar_bares()}
@@ -109,3 +132,19 @@ def sugerir(request):
 
 def sugerencia_enviada(request):
     return render(request, "bares/sugerencia_enviada.html")
+
+UN_MES = 60*60*24*30 #segundos
+
+def elegir_barrio(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    barrio = request.POST.get("barrio","")
+    respuesta = redirect("portada")
+    visitas = request.COOKIES.get("visitas", "0")
+    
+    respuesta.set_cookie("visitas", visitas, max_age=UN_MES, httponly=True, samesite="Lax")
+    if barrio in BARRIOS:
+        respuesta.set_cookie("barrio", barrio, max_age=UN_MES, httponly=True, samesite="Lax")
+    else:
+        respuesta.delete_cookie("barrio")
+    return respuesta
